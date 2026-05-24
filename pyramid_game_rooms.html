@@ -1,0 +1,1062 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#070510;--bg2:#0d0a1a;--bg3:#130f24;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --purple:#9b59ef;--purple-dim:#6b3aaf;
+  --gold:#e8c97a;--red:#ef4c6a;--cyan:#4cefce;
+  --text:#f0eaf8;--text2:#a090c0;--text3:#6050a0;
+  --rA:#e8c97a;--rB:#9b8ee0;--rC:#78b0f0;--rD:#78d0b0;--rE:#e09060;--rF:#c04060;
+}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:600px;}
+.app{max-width:420px;margin:0 auto;position:relative;min-height:600px;background:var(--bg);}
+
+.ambient{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);}
+.orb1{width:220px;height:220px;background:rgba(100,40,200,0.22);top:-40px;left:-30px;animation:drift 7s ease-in-out infinite alternate;}
+.orb2{width:180px;height:180px;background:rgba(200,60,120,0.13);top:180px;right:-40px;animation:drift 9s ease-in-out infinite alternate-reverse;}
+.orb3{width:260px;height:260px;background:rgba(40,20,100,0.28);bottom:60px;left:-60px;animation:drift 11s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(18px,25px)}}
+
+.screen{display:none;position:relative;z-index:1;min-height:600px;}
+.screen.active{display:block;animation:fadeIn 0.35s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── LOBBY ─── */
+.lobby-wrap{padding:40px 24px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.pyramid-logo{margin-bottom:24px;}
+.logo-title{font-family:'Noto Serif JP',serif;font-size:32px;font-weight:700;letter-spacing:5px;
+  background:linear-gradient(135deg,#e8c97a 0%,#9b59ef 55%,#ef4c6a 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.logo-sub{font-size:10px;letter-spacing:4px;color:var(--text3);margin-bottom:32px;text-transform:uppercase;}
+
+.lobby-tabs{display:flex;gap:0;width:100%;margin-bottom:24px;background:rgba(255,255,255,0.04);border-radius:14px;padding:4px;}
+.lobby-tab{flex:1;padding:10px;border-radius:10px;border:none;background:transparent;color:var(--text3);
+  font-family:'Noto Sans JP',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;cursor:pointer;transition:all 0.2s;}
+.lobby-tab.active{background:rgba(155,89,239,0.25);color:var(--text);border:1px solid rgba(155,89,239,0.35);}
+
+.lobby-panel{width:100%;display:none;}
+.lobby-panel.active{display:block;}
+
+.lobby-card{width:100%;background:rgba(20,10,40,0.9);border:1px solid rgba(155,89,239,0.25);border-radius:20px;padding:24px;margin-bottom:14px;text-align:left;position:relative;overflow:hidden;}
+.lobby-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent);}
+.setup-label{font-size:10px;letter-spacing:2.5px;color:var(--text3);margin-bottom:8px;display:block;}
+.setup-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:12px;
+  padding:13px 16px;color:var(--text);font-size:15px;font-family:'Noto Sans JP',sans-serif;
+  outline:none;transition:border-color 0.3s,box-shadow 0.3s;}
+.setup-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,89,239,0.15);}
+.setup-input::placeholder{color:var(--text3);font-size:13px;}
+.setup-hint{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.7;letter-spacing:0.5px;}
+
+.room-code-display{font-family:'Noto Serif JP',serif;font-size:36px;font-weight:700;letter-spacing:10px;text-align:center;
+  padding:18px;background:rgba(155,89,239,0.1);border:1px solid rgba(155,89,239,0.3);border-radius:14px;
+  color:var(--gold);margin:10px 0;}
+
+.members-wrap{margin-top:14px;}
+.member-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(155,89,239,0.15);
+  border:1px solid rgba(155,89,239,0.35);border-radius:20px;padding:5px 12px;margin:4px;font-size:13px;}
+.member-tag .rm{cursor:pointer;color:var(--text3);font-size:14px;line-height:1;padding:0 2px;}
+.member-tag .rm:hover{color:var(--red);}
+.add-member-row{display:flex;gap:8px;margin-top:10px;}
+.add-member-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 14px;color:var(--text);font-size:14px;font-family:'Noto Sans JP',sans-serif;outline:none;transition:border-color 0.3s;}
+.add-member-input:focus{border-color:var(--purple);}
+.add-member-input::placeholder{color:var(--text3);font-size:12px;}
+.add-btn{background:rgba(155,89,239,0.25);border:1px solid rgba(155,89,239,0.5);border-radius:10px;
+  color:var(--purple);font-size:18px;width:42px;flex-shrink:0;cursor:pointer;transition:all 0.2s;}
+.add-btn:hover{background:rgba(155,89,239,0.4);}
+
+.btn-primary{width:100%;padding:15px;background:linear-gradient(135deg,var(--purple-dim),var(--purple));
+  border:none;border-radius:12px;color:white;font-size:14px;font-weight:600;letter-spacing:2px;
+  cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all 0.3s;margin-top:8px;position:relative;overflow:hidden;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(155,89,239,0.4);}
+.btn-primary:active{transform:translateY(0);}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-secondary{width:100%;padding:13px;background:transparent;border:1px solid var(--border2);border-radius:12px;
+  color:var(--text2);font-size:13px;font-weight:600;letter-spacing:2px;cursor:pointer;
+  font-family:'Noto Sans JP',sans-serif;transition:all 0.3s;margin-top:8px;}
+.btn-secondary:hover{border-color:var(--purple);color:var(--text);}
+
+/* ─── HEADER ─── */
+.header{background:rgba(7,5,16,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.header-logo{font-family:'Noto Serif JP',serif;font-size:15px;font-weight:700;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--gold),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-room{font-size:10px;letter-spacing:2px;color:var(--text3);}
+.icon-btn{width:34px;height:34px;background:var(--glass2);border:1px solid var(--border);border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all 0.2s;color:var(--text2);}
+.icon-btn:hover{border-color:var(--purple);color:var(--purple);}
+.back-btn{font-size:13px;color:var(--text2);cursor:pointer;padding:6px 10px;border-radius:8px;
+  background:var(--glass);border:1px solid var(--border);transition:all 0.2s;letter-spacing:1px;}
+.back-btn:hover{color:var(--text);border-color:var(--border2);}
+
+/* ─── HOME ─── */
+.scroll-area{padding-bottom:90px;}
+.empty-state{text-align:center;padding:48px 24px;}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:0.5;}
+.empty-title{font-size:16px;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:1px;}
+.empty-body{font-size:12px;color:var(--text3);line-height:1.8;letter-spacing:0.5px;}
+
+.room-info-bar{margin:0 14px 14px;background:rgba(155,89,239,0.08);border:1px solid rgba(155,89,239,0.2);
+  border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.room-code-small{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:4px;}
+.copy-room-btn{font-size:10px;color:var(--cyan);cursor:pointer;border:1px solid rgba(76,239,206,0.3);
+  border-radius:8px;padding:4px 10px;background:rgba(76,239,206,0.08);transition:all 0.2s;letter-spacing:1px;}
+.copy-room-btn:hover{background:rgba(76,239,206,0.18);}
+
+.countdown-section{margin:0 14px 16px;background:var(--glass);border:1px solid var(--border);
+  border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;}
+.cd-label{font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:5px;}
+.cd-timer{font-family:'Noto Serif JP',serif;font-size:20px;font-weight:600;color:var(--red);letter-spacing:2px;}
+.vote-btn-s{background:linear-gradient(135deg,#c0304a,var(--red));border:none;border-radius:18px;
+  color:white;font-size:12px;padding:8px 15px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  font-weight:600;letter-spacing:1px;transition:all 0.2s;white-space:nowrap;}
+.vote-btn-s:hover{transform:scale(1.05);box-shadow:0 4px 14px rgba(239,76,106,0.4);}
+.vote-btn-s:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+.section-title{padding:0 14px 10px;font-size:10px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 16px;}
+.stat-card{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.stat-val{font-size:22px;font-weight:700;}
+.stat-label{font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:4px;}
+
+/* ─── RANKING ─── */
+.ranking-list{padding:0 14px;}
+.rank-item{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:12px 14px;
+  margin-bottom:7px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.rank-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.rank-item.rA::before{background:var(--rA);}.rank-item.rB::before{background:var(--rB);}
+.rank-item.rC::before{background:var(--rC);}.rank-item.rD::before{background:var(--rD);}
+.rank-item.rE::before{background:var(--rE);}.rank-item.rF::before{background:var(--rF);}
+.rank-item:hover{border-color:var(--border2);background:var(--glass2);transform:translateX(3px);}
+.rank-num{font-family:'Noto Serif JP',serif;font-size:17px;font-weight:700;color:var(--text3);min-width:26px;text-align:center;}
+.rank-num.top{color:var(--gold);}
+.rank-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;flex-shrink:0;position:relative;}
+.rank-avatar.crown::after{content:'👑';position:absolute;top:-8px;right:-4px;font-size:13px;}
+.rank-info{flex:1;min-width:0;}
+.rank-person-name{font-size:14px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rank-meta{font-size:10px;color:var(--text2);}
+.rank-right{text-align:right;flex-shrink:0;}
+.rank-letter-badge{font-family:'Noto Serif JP',serif;font-size:17px;font-weight:700;}
+.rank-score-small{font-size:10px;color:var(--text3);}
+
+/* ─── PYRAMID ─── */
+.pyramid-section{padding:0 14px 16px;}
+.pyramid-row{display:flex;gap:4px;margin-bottom:4px;justify-content:center;}
+.pyramid-cell{flex:1;min-width:0;padding:6px 4px;border-radius:8px;text-align:center;border:1px solid transparent;
+  cursor:default;transition:all 0.25s;}
+.pyramid-cell:hover{transform:scale(1.04);}
+.pyramid-cell .p-rank{font-family:'Noto Serif JP',serif;font-size:11px;font-weight:700;}
+.pyramid-cell .p-name{font-size:8px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pyramid-cell .p-score{font-size:7px;opacity:0.65;margin-top:1px;}
+.pcA{background:rgba(232,201,122,0.18);border-color:rgba(232,201,122,0.4);}
+.pcB{background:rgba(155,142,224,0.14);border-color:rgba(155,142,224,0.3);}
+.pcC{background:rgba(120,176,240,0.12);border-color:rgba(120,176,240,0.25);}
+.pcD{background:rgba(120,208,176,0.11);border-color:rgba(120,208,176,0.25);}
+.pcE{background:rgba(224,144,96,0.11);border-color:rgba(224,144,96,0.25);}
+.pcF{background:rgba(192,64,96,0.11);border-color:rgba(192,64,96,0.25);}
+
+/* ─── VOTE ─── */
+.vote-hero{padding:24px 20px 16px;text-align:center;}
+.vote-title{font-family:'Noto Serif JP',serif;font-size:22px;font-weight:700;letter-spacing:3px;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--gold),var(--red));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.vote-sub{font-size:11px;color:var(--text3);letter-spacing:2px;}
+.vote-card{margin:0 14px 16px;background:rgba(20,10,40,0.9);border:1px solid rgba(155,89,239,0.2);
+  border-radius:20px;padding:24px 20px;position:relative;overflow:hidden;}
+.vote-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent);}
+.vote-instruction{font-size:11px;color:var(--text3);letter-spacing:1px;text-align:center;margin-bottom:18px;line-height:1.9;}
+.vote-instruction span{color:var(--gold);}
+.vote-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:14px;
+  padding:15px 18px;color:var(--text);font-size:17px;font-family:'Noto Sans JP',sans-serif;font-weight:500;
+  outline:none;text-align:center;letter-spacing:2px;transition:all 0.3s;}
+.vote-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,89,239,0.15);}
+.vote-input::placeholder{font-size:12px;letter-spacing:1px;color:var(--text3);}
+.suggestions{background:rgba(18,10,35,0.98);border:1px solid var(--border2);border-radius:12px;
+  overflow:hidden;margin-top:8px;display:none;}
+.suggestions.show{display:block;}
+.sug-item{padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background 0.15s;
+  border-bottom:1px solid var(--border);font-size:13px;}
+.sug-item:last-child{border-bottom:none;}
+.sug-item:hover{background:var(--glass2);}
+.sug-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.vote-submit{width:100%;padding:16px;background:linear-gradient(135deg,#c0304a,var(--red));border:none;
+  border-radius:13px;color:white;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;
+  font-family:'Noto Sans JP',sans-serif;transition:all 0.3s;margin-top:14px;}
+.vote-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(239,76,106,0.5);}
+.vote-submit:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.voted-state{text-align:center;padding:16px 0 8px;}
+.voted-name-box{font-size:20px;font-weight:700;color:var(--gold);letter-spacing:2px;padding:10px 20px;
+  background:rgba(232,201,122,0.1);border:1px solid rgba(232,201,122,0.3);border-radius:12px;
+  display:inline-block;margin:10px 0;}
+
+/* ─── VOTE BARS ─── */
+.vbar-wrap{padding:0 14px 16px;}
+.vbar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.vbr-name{font-size:12px;min-width:64px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vbr-track{flex:1;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;}
+.vbr-fill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+.vbr-count{font-size:10px;color:var(--text3);min-width:18px;text-align:right;}
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav{background:rgba(7,5,16,0.96);backdrop-filter:blur(20px);border-top:1px solid var(--border);
+  display:flex;padding:8px 0 16px;position:sticky;bottom:0;z-index:50;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  padding:6px;transition:all 0.2s;color:var(--text3);}
+.nav-item.active{color:var(--purple);}
+.nav-icon{font-size:20px;}
+.nav-label{font-size:9px;letter-spacing:1px;}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:rgba(18,10,35,0.97);border:1px solid var(--purple);border-radius:18px;padding:10px 22px;
+  font-size:12px;color:var(--text);z-index:200;opacity:0;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  white-space:nowrap;max-width:340px;text-align:center;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ─── ADMIN ─── */
+.admin-card{margin:0 14px 12px;background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.admin-title{font-size:11px;letter-spacing:2px;color:var(--text3);margin-bottom:12px;}
+.admin-row{display:flex;gap:8px;align-items:center;}
+.admin-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-radius:10px;
+  padding:9px 12px;color:var(--text);font-size:13px;font-family:'Noto Sans JP',sans-serif;outline:none;transition:border-color 0.3s;}
+.admin-input:focus{border-color:var(--cyan);}
+.admin-input::placeholder{color:var(--text3);font-size:11px;}
+.admin-btn{background:rgba(76,239,206,0.15);border:1px solid rgba(76,239,206,0.4);border-radius:10px;
+  color:var(--cyan);font-size:12px;padding:9px 14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  font-weight:600;letter-spacing:1px;white-space:nowrap;transition:all 0.2s;}
+.admin-btn:hover{background:rgba(76,239,206,0.25);}
+.danger-btn{background:rgba(239,76,106,0.12);border:1px solid rgba(239,76,106,0.35);border-radius:10px;
+  color:var(--red);font-size:12px;padding:9px 14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  font-weight:600;letter-spacing:1px;transition:all 0.2s;width:100%;margin-top:8px;}
+.danger-btn:hover{background:rgba(239,76,106,0.22);}
+.info-box{background:rgba(155,89,239,0.08);border:1px solid rgba(155,89,239,0.2);border-radius:10px;
+  padding:10px 14px;font-size:11px;color:var(--text3);line-height:1.8;letter-spacing:0.5px;margin-top:10px;}
+.info-box span{color:var(--purple);}
+
+/* ─── LOADING ─── */
+.loading-overlay{position:fixed;inset:0;background:rgba(7,5,16,0.9);z-index:300;display:none;
+  align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.loading-overlay.show{display:flex;}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--purple);
+  border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:12px;color:var(--text3);letter-spacing:2px;}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+</style>
+
+<div class="app">
+  <div class="ambient">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">読み込み中...</div>
+  </div>
+
+  <!-- ══ LOBBY ══ -->
+  <div class="screen active" id="s-lobby">
+    <div class="lobby-wrap">
+      <div class="pyramid-logo">
+        <svg width="140" height="88" viewBox="0 0 140 88">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8c97a" stop-opacity="0.95"/><stop offset="100%" stop-color="#9b59ef" stop-opacity="0.95"/></linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9b59ef" stop-opacity="0.75"/><stop offset="100%" stop-color="#ef4c6a" stop-opacity="0.75"/></linearGradient>
+            <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ef4c6a" stop-opacity="0.55"/><stop offset="100%" stop-color="#c04060" stop-opacity="0.55"/></linearGradient>
+          </defs>
+          <polygon points="70,2 94,34 46,34" fill="url(#g1)"/>
+          <polygon points="46,38 94,38 108,64 32,64" fill="url(#g2)"/>
+          <polygon points="32,68 108,68 124,86 16,86" fill="url(#g3)"/>
+        </svg>
+      </div>
+      <div class="logo-title">PYRAMID</div>
+      <div class="logo-sub">匿名ランク投票システム</div>
+
+      <div class="lobby-tabs">
+        <div class="lobby-tab active" id="tab-create" onclick="switchLobbyTab('create')">🏗 部屋を作成</div>
+        <div class="lobby-tab" id="tab-join" onclick="switchLobbyTab('join')">🚪 部屋に入る</div>
+      </div>
+
+      <!-- 作成パネル -->
+      <div class="lobby-panel active" id="panel-create">
+        <div class="lobby-card">
+          <label class="setup-label">グループ名</label>
+          <input class="setup-input" id="group-name" type="text" placeholder="例: 2年Aクラス">
+          <div class="setup-hint">このグループの名称を入力してください</div>
+        </div>
+        <div class="lobby-card">
+          <label class="setup-label">投票締切日</label>
+          <input class="setup-input" id="deadline" type="date">
+          <div class="setup-hint">この日時で投票を締め切ります</div>
+        </div>
+        <div class="lobby-card">
+          <label class="setup-label">メンバー登録 <span id="member-count-label" style="color:var(--purple)">0/40名</span></label>
+          <div class="setup-hint" style="margin-bottom:10px">投票対象となるメンバーを追加してください<br><span style="color:var(--purple)">※ 最大40名・匿名投票</span></div>
+          <div class="members-wrap" id="members-wrap"></div>
+          <div class="add-member-row">
+            <input class="add-member-input" id="member-input" type="text" placeholder="名前を入力してEnter" maxlength="20">
+            <button class="add-btn" onclick="addMember()">＋</button>
+          </div>
+        </div>
+        <button class="btn-primary" id="start-btn" onclick="createRoom()" disabled>部屋を作成して開始する</button>
+        <div style="font-size:10px;color:var(--text3);margin-top:12px;letter-spacing:1px;line-height:1.8;text-align:center">
+          部屋番号を共有すれば誰でも同じ投票に参加できます
+        </div>
+      </div>
+
+      <!-- 参加パネル -->
+      <div class="lobby-panel" id="panel-join">
+        <div class="lobby-card">
+          <label class="setup-label">部屋番号を入力</label>
+          <input class="setup-input" id="join-code" type="text" placeholder="例: A7X3" maxlength="4" 
+            style="text-align:center;letter-spacing:6px;font-size:24px;font-family:'Noto Serif JP',serif;font-weight:700;text-transform:uppercase">
+          <div class="setup-hint">管理者から受け取った4桁の部屋番号を入力してください</div>
+        </div>
+        <button class="btn-primary" id="join-btn" onclick="joinRoom()">部屋に入る</button>
+        <div style="font-size:10px;color:var(--text3);margin-top:12px;letter-spacing:1px;line-height:1.8;text-align:center">
+          投票者として参加します（管理機能なし）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HOME ══ -->
+  <div class="screen" id="s-home">
+    <div class="header">
+      <div>
+        <div class="header-logo" id="h-group-name">PYRAMID</div>
+        <div class="header-room" id="h-room-label"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <div class="icon-btn" id="admin-btn" onclick="showScreen('admin')" title="管理" style="display:none">⚙</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="room-info-bar">
+        <div>
+          <div style="font-size:9px;color:var(--text3);letter-spacing:1px;margin-bottom:2px">部屋番号</div>
+          <div class="room-code-small" id="room-code-display">----</div>
+        </div>
+        <div class="copy-room-btn" onclick="copyRoomCode()">📋 コピー</div>
+      </div>
+      <div style="padding:0 14px 8px">
+        <div style="font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:4px" id="h-period"></div>
+        <div style="font-size:18px;font-family:'Noto Serif JP',serif;font-weight:700;letter-spacing:2px">今月のランキング</div>
+      </div>
+      <div class="countdown-section">
+        <div>
+          <div class="cd-label">投票締切まで</div>
+          <div class="cd-timer" id="countdown">——:——:——</div>
+        </div>
+        <button class="vote-btn-s" onclick="showScreen('vote')" id="vote-nav-btn">投票する →</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--cyan)" id="stat-voted">0</div>
+          <div class="stat-label">総得票数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--gold)" id="stat-members">0</div>
+          <div class="stat-label">メンバー数</div>
+        </div>
+      </div>
+
+      <div class="section-title" id="pyramid-section-title">ピラミッド</div>
+      <div class="pyramid-section" id="pyramid-view"></div>
+
+      <div class="section-title">ランキング</div>
+      <div class="ranking-list" id="ranking-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="navTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">ホーム</div></div>
+      <div class="nav-item" onclick="navTo('ranking')"><div class="nav-icon">🏆</div><div class="nav-label">順位</div></div>
+      <div class="nav-item" onclick="navTo('vote')"><div class="nav-icon">🗳</div><div class="nav-label">投票</div></div>
+    </div>
+  </div>
+
+  <!-- ══ RANKING ══ -->
+  <div class="screen" id="s-ranking">
+    <div class="header">
+      <div class="header-logo">全員ランキング</div>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:14px 14px 8px">
+        <div style="font-size:11px;color:var(--text3);letter-spacing:1.5px" id="r-period"></div>
+      </div>
+      <div class="ranking-list" id="ranking-list-full"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">ホーム</div></div>
+      <div class="nav-item active" onclick="navTo('ranking')"><div class="nav-icon">🏆</div><div class="nav-label">順位</div></div>
+      <div class="nav-item" onclick="navTo('vote')"><div class="nav-icon">🗳</div><div class="nav-label">投票</div></div>
+    </div>
+  </div>
+
+  <!-- ══ VOTE ══ -->
+  <div class="screen" id="s-vote">
+    <div class="header">
+      <div class="back-btn" onclick="navTo('home')">← 戻る</div>
+      <div class="header-logo">匿名投票</div>
+      <div style="width:50px"></div>
+    </div>
+    <div class="scroll-area">
+      <div class="vote-hero">
+        <div class="vote-title">誰を選ぶ？</div>
+        <div class="vote-sub">あなたの選択は完全匿名で処理されます</div>
+      </div>
+      <div class="vote-card" id="vote-card">
+        <div class="vote-instruction">
+          最も<span>影響力のある</span>メンバーの<br>名前を入力してください
+        </div>
+        <input class="vote-input" id="vote-input" type="text" placeholder="名前を入力..." autocomplete="off" oninput="onVoteInput(this.value)">
+        <div class="suggestions" id="suggestions"></div>
+        <button class="vote-submit" id="vote-submit-btn" onclick="submitVote()" disabled>投票を確定する</button>
+      </div>
+      <div class="voted-state" id="voted-state" style="display:none;text-align:center;padding:20px;">
+        <div style="font-size:44px;margin-bottom:12px;animation:pop 0.5s cubic-bezier(0.36,0.07,0.19,0.97)">✅</div>
+        <div style="font-size:16px;font-weight:700;color:var(--cyan);margin-bottom:6px">投票完了</div>
+        <div class="voted-name-box" id="voted-name-disp"></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.8;letter-spacing:0.5px">
+          あなたの選択は匿名で記録されました<br>結果は随時ランキングに反映されます
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:8px">現在の得票状況</div>
+      <div class="vbar-wrap" id="vote-bars"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navTo('home')"><div class="nav-icon">🏠</div><div class="nav-label">ホーム</div></div>
+      <div class="nav-item" onclick="navTo('ranking')"><div class="nav-icon">🏆</div><div class="nav-label">順位</div></div>
+      <div class="nav-item active" onclick="navTo('vote')"><div class="nav-icon">🗳</div><div class="nav-label">投票</div></div>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN ══ -->
+  <div class="screen" id="s-admin">
+    <div class="header">
+      <div class="back-btn" onclick="navTo('home')">← 戻る</div>
+      <div class="header-logo">管理パネル</div>
+      <div style="width:50px"></div>
+    </div>
+    <div class="scroll-area" style="padding-top:16px">
+      <div class="admin-card">
+        <div class="admin-title">部屋情報</div>
+        <div class="info-box">
+          部屋番号: <span id="admin-room-code" style="font-size:18px;font-weight:700;letter-spacing:4px;color:var(--gold)">----</span><br>
+          この番号を投票者に共有してください。投票者はトップ画面の「部屋に入る」から参加できます。
+        </div>
+        <button class="admin-btn" style="width:100%;margin-top:10px" onclick="copyRoomCode()">📋 部屋番号をコピー</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-title">メンバー追加 <span id="admin-member-count" style="color:var(--purple)">0/40名</span></div>
+        <div class="admin-row">
+          <input class="admin-input" id="admin-member-input" type="text" placeholder="追加するメンバー名">
+          <button class="admin-btn" onclick="adminAddMember()">追加</button>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-title">メンバー削除</div>
+        <div class="admin-row">
+          <input class="admin-input" id="admin-remove-input" type="text" placeholder="削除するメンバー名">
+          <button class="admin-btn" style="border-color:rgba(239,76,106,0.4);color:var(--red);background:rgba(239,76,106,0.12)" onclick="adminRemoveMember()">削除</button>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-title">締切日変更</div>
+        <div class="admin-row">
+          <input class="admin-input" id="admin-deadline" type="date">
+          <button class="admin-btn" onclick="adminSetDeadline()">更新</button>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-title">投票リセット</div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.8;margin-bottom:10px">すべての投票データを削除してリセットします。</div>
+        <button class="danger-btn" onclick="resetVotes()">🗑 すべての投票をリセット</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-title">最初からやり直す</div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.8;margin-bottom:10px">グループ設定・メンバー・投票データをすべて削除します。</div>
+        <button class="danger-btn" onclick="fullReset()">⚠ データを完全にリセット</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-title" style="margin-bottom:8px">現在のメンバー一覧</div>
+        <div id="admin-member-list" style="font-size:13px;color:var(--text2);line-height:2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RANK_COLORS={A:'#e8c97a',B:'#9b8ee0',C:'#78b0f0',D:'#78d0b0',E:'#e09060',F:'#c04060'};
+const TIER_CLASS={A:'pcA',B:'pcB',C:'pcC',D:'pcD',E:'pcE',F:'pcF'};
+const AVATAR_COLORS=['#6b3aaf','#3a6b8f','#6b3a5f','#3a6b4f','#8f5a3a','#5a3a8f','#3a5a7f','#7f3a5a',
+  '#af6b3a','#3aaf6b','#6baf3a','#af3a6b','#3a8f5a','#5a8f3a','#8f3a5a','#3a5a8f'];
+const MAX_MEMBERS = 40;
+
+// ─── STATE ───
+// SESSION: 現在のユーザーセッション（ローカル）
+let SESSION = {
+  roomCode: '',
+  isAdmin: false,
+  hasVoted: false,
+  selectedVote: ''
+};
+
+// ROOM: 部屋のデータ（共有ストレージ）
+let ROOM = null;
+
+// セットアップ用ローカルメンバーリスト
+let setupMembers = [];
+
+// ─── STORAGE HELPERS ───
+async function loadRoom(code) {
+  try {
+    const result = await window.storage.get('room:' + code, true);
+    return result ? JSON.parse(result.value) : null;
+  } catch(e) { return null; }
+}
+
+async function saveRoom(room) {
+  try {
+    await window.storage.set('room:' + room.code, JSON.stringify(room), true);
+  } catch(e) { showToast('保存エラーが発生しました'); }
+}
+
+function loadSession() {
+  try {
+    const d = localStorage.getItem('pyramidSession');
+    if (d) SESSION = JSON.parse(d);
+  } catch(e) {}
+}
+
+function saveSession() {
+  try { localStorage.setItem('pyramidSession', JSON.stringify(SESSION)); } catch(e) {}
+}
+
+// ─── ROOM CODE ───
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+// ─── LOBBY ───
+function switchLobbyTab(tab) {
+  document.getElementById('tab-create').classList.toggle('active', tab === 'create');
+  document.getElementById('tab-join').classList.toggle('active', tab === 'join');
+  document.getElementById('panel-create').classList.toggle('active', tab === 'create');
+  document.getElementById('panel-join').classList.toggle('active', tab === 'join');
+}
+
+async function createRoom() {
+  const groupName = document.getElementById('group-name').value.trim();
+  const deadline = document.getElementById('deadline').value;
+  if (!groupName || !deadline) { showToast('グループ名と締切日を入力してください'); return; }
+  if (setupMembers.length === 0) { showToast('メンバーを追加してください'); return; }
+
+  showLoading('部屋を作成中...');
+  let code = generateRoomCode();
+  // 重複チェック
+  for (let i = 0; i < 5; i++) {
+    const existing = await loadRoom(code);
+    if (!existing) break;
+    code = generateRoomCode();
+  }
+
+  const votes = {};
+  setupMembers.forEach(m => votes[m] = 0);
+
+  ROOM = {
+    code,
+    groupName,
+    deadline,
+    members: [...setupMembers],
+    votes
+  };
+
+  await saveRoom(ROOM);
+
+  SESSION = { roomCode: code, isAdmin: true, hasVoted: false, selectedVote: '' };
+  saveSession();
+
+  hideLoading();
+  enterApp();
+}
+
+async function joinRoom() {
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (code.length < 2) { showToast('部屋番号を入力してください'); return; }
+
+  showLoading('部屋を検索中...');
+  const room = await loadRoom(code);
+  hideLoading();
+
+  if (!room) { showToast('部屋が見つかりません。番号を確認してください'); return; }
+
+  ROOM = room;
+  SESSION = { roomCode: code, isAdmin: false, hasVoted: false, selectedVote: '' };
+  saveSession();
+  enterApp();
+}
+
+function enterApp() {
+  const adminBtn = document.getElementById('admin-btn');
+  if (adminBtn) adminBtn.style.display = SESSION.isAdmin ? 'flex' : 'none';
+  document.getElementById('h-group-name').textContent = ROOM.groupName || 'PYRAMID';
+  document.getElementById('h-room-label').textContent = '部屋: ' + ROOM.code;
+  document.getElementById('room-code-display').textContent = ROOM.code;
+  document.getElementById('admin-room-code').textContent = ROOM.code;
+
+  const now = new Date();
+  const period = `${now.getFullYear()}年${now.getMonth()+1}月`;
+  const el1 = document.getElementById('h-period');
+  const el2 = document.getElementById('r-period');
+  if (el1) el1.textContent = period;
+  if (el2) el2.textContent = period + ' 集計';
+
+  renderAll();
+  startCountdown();
+  showScreen('home');
+  showToast('✨ ' + ROOM.groupName + ' に入室しました ('+ROOM.code+')');
+}
+
+// ─── REFRESH ROOM DATA ───
+async function refreshRoom() {
+  if (!SESSION.roomCode) return;
+  const fresh = await loadRoom(SESSION.roomCode);
+  if (fresh) ROOM = fresh;
+}
+
+// ─── INIT ───
+loadSession();
+
+if (SESSION.roomCode) {
+  (async () => {
+    showLoading('再接続中...');
+    const room = await loadRoom(SESSION.roomCode);
+    hideLoading();
+    if (room) {
+      ROOM = room;
+      enterApp();
+    } else {
+      SESSION = { roomCode:'', isAdmin:false, hasVoted:false, selectedVote:'' };
+      saveSession();
+      setDefaultDeadline();
+    }
+  })();
+} else {
+  setDefaultDeadline();
+}
+
+function setDefaultDeadline() {
+  const d = new Date(); d.setMonth(d.getMonth()+1); d.setDate(1);
+  const s = d.toISOString().split('T')[0];
+  const el = document.getElementById('deadline');
+  if (el) el.value = s;
+}
+
+document.getElementById('member-input').addEventListener('keydown', e => { if (e.key==='Enter') addMember(); });
+document.getElementById('group-name').addEventListener('input', checkSetupValid);
+document.getElementById('deadline').addEventListener('input', checkSetupValid);
+document.getElementById('join-code').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase();
+});
+
+function checkSetupValid() {
+  const gn = document.getElementById('group-name').value.trim();
+  const dl = document.getElementById('deadline').value;
+  const ok = gn.length > 0 && dl.length > 0 && setupMembers.length > 0;
+  document.getElementById('start-btn').disabled = !ok;
+}
+
+function addMember() {
+  const inp = document.getElementById('member-input');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (setupMembers.includes(name)) { showToast('そのメンバーはすでに登録されています'); return; }
+  if (setupMembers.length >= MAX_MEMBERS) { showToast('最大'+MAX_MEMBERS+'名まで登録できます'); return; }
+  setupMembers.push(name);
+  inp.value = '';
+  renderMemberTags();
+  checkSetupValid();
+}
+
+function removeMember(name) {
+  setupMembers = setupMembers.filter(m => m !== name);
+  renderMemberTags();
+  checkSetupValid();
+}
+
+function renderMemberTags() {
+  const wrap = document.getElementById('members-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = setupMembers.map(m =>
+    `<span class="member-tag">${m}<span class="rm" onclick="removeMember('${m.replace(/'/g,"\\'")}')">×</span></span>`
+  ).join('');
+  const lbl = document.getElementById('member-count-label');
+  if (lbl) lbl.textContent = setupMembers.length + '/' + MAX_MEMBERS + '名';
+}
+
+// ─── APP LOGIC ───
+function isDeadlinePassed() {
+  if (!ROOM || !ROOM.deadline) return false;
+  return new Date(ROOM.deadline) < new Date();
+}
+
+function onVoteInput(val) {
+  SESSION.selectedVote = '';
+  document.getElementById('vote-submit-btn').disabled = true;
+  const sug = document.getElementById('suggestions');
+  if (!val.trim()) { sug.classList.remove('show'); return; }
+  const matches = ROOM.members.filter(m => m.includes(val.trim()));
+  if (!matches.length) { sug.classList.remove('show'); return; }
+  sug.innerHTML = matches.slice(0, 8).map((m, i) => {
+    const color = AVATAR_COLORS[ROOM.members.indexOf(m) % AVATAR_COLORS.length];
+    return `<div class="sug-item" onclick="selectVote('${m.replace(/'/g,"\\'")}')">
+      <div class="sug-av" style="background:${color}33;color:${color}">${m[0]}</div>
+      <div style="font-size:13px;font-weight:500">${m}</div>
+    </div>`;
+  }).join('');
+  sug.classList.add('show');
+}
+
+function selectVote(name) {
+  SESSION.selectedVote = name;
+  document.getElementById('vote-input').value = name;
+  document.getElementById('suggestions').classList.remove('show');
+  document.getElementById('vote-submit-btn').disabled = false;
+}
+
+async function submitVote() {
+  if (!SESSION.selectedVote || SESSION.hasVoted) return;
+  if (isDeadlinePassed()) { showToast('投票期間が終了しています'); return; }
+
+  showLoading('投票中...');
+  await refreshRoom();
+  ROOM.votes[SESSION.selectedVote] = (ROOM.votes[SESSION.selectedVote] || 0) + 1;
+  await saveRoom(ROOM);
+  hideLoading();
+
+  SESSION.hasVoted = true;
+  saveSession();
+
+  const voteCard = document.getElementById('vote-card');
+  const votedState = document.getElementById('voted-state');
+  if (voteCard) { voteCard.style.opacity = '0.4'; voteCard.style.pointerEvents = 'none'; }
+  if (votedState) {
+    votedState.style.display = 'block';
+    votedState.innerHTML = `<div style="font-size:44px;margin-bottom:12px;animation:pop 0.5s cubic-bezier(0.36,0.07,0.19,0.97)">✅</div>
+      <div style="font-size:16px;font-weight:700;color:var(--cyan);margin-bottom:6px">投票完了</div>
+      <div class="voted-name-box">${SESSION.selectedVote}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.8;letter-spacing:0.5px">
+        あなたの選択は匿名で記録されました<br>結果は随時ランキングに反映されます</div>`;
+  }
+  renderAll();
+  showToast('🗳 投票しました — ' + SESSION.selectedVote);
+}
+
+function startCountdown() {
+  function update() {
+    const el = document.getElementById('countdown');
+    if (!el) return;
+    if (!ROOM || !ROOM.deadline) { el.textContent = '——'; return; }
+    const now = new Date();
+    const end = new Date(ROOM.deadline);
+    let diff = Math.floor((end - now) / 1000);
+    if (diff <= 0) { el.textContent = '締切'; el.style.color = 'var(--text3)'; updateVoteScreen(); return; }
+    const d = Math.floor(diff / 86400); diff %= 86400;
+    const h = Math.floor(diff / 3600).toString().padStart(2, '0'); diff %= 3600;
+    const m = Math.floor(diff / 60).toString().padStart(2, '0');
+    const s = (diff % 60).toString().padStart(2, '0');
+    el.textContent = d > 0 ? `${d}日 ${h}:${m}:${s}` : `${h}:${m}:${s}`;
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// 定期的にデータを更新（30秒ごと）
+setInterval(async () => {
+  if (SESSION.roomCode && ROOM) {
+    await refreshRoom();
+    renderAll();
+  }
+}, 30000);
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('s-' + name);
+  if (el) el.classList.add('active');
+}
+
+async function navTo(name) {
+  if (SESSION.roomCode) {
+    await refreshRoom();
+  }
+  showScreen(name);
+  if (name==='home' || name==='ranking' || name==='vote') renderAll();
+}
+
+async function adminAddMember() {
+  const inp = document.getElementById('admin-member-input');
+  const name = inp.value.trim();
+  if (!name) { showToast('名前を入力してください'); return; }
+  if (ROOM.members.includes(name)) { showToast('すでに登録されています'); return; }
+  if (ROOM.members.length >= MAX_MEMBERS) { showToast('最大'+MAX_MEMBERS+'名まで'); return; }
+  ROOM.members.push(name);
+  if (!(name in ROOM.votes)) ROOM.votes[name] = 0;
+  inp.value = '';
+  await saveRoom(ROOM);
+  renderAll();
+  showToast('✅ ' + name + ' を追加しました');
+}
+
+async function adminRemoveMember() {
+  const inp = document.getElementById('admin-remove-input');
+  const name = inp.value.trim();
+  if (!name) { showToast('名前を入力してください'); return; }
+  if (!ROOM.members.includes(name)) { showToast('見つかりません'); return; }
+  ROOM.members = ROOM.members.filter(m => m !== name);
+  delete ROOM.votes[name];
+  inp.value = '';
+  await saveRoom(ROOM);
+  renderAll();
+  showToast('🗑 ' + name + ' を削除しました');
+}
+
+async function adminSetDeadline() {
+  const inp = document.getElementById('admin-deadline');
+  const d = inp.value;
+  if (!d) { showToast('日付を選択してください'); return; }
+  ROOM.deadline = d;
+  await saveRoom(ROOM);
+  renderAll();
+  updateVoteScreen();
+  showToast('📅 締切日を更新しました');
+}
+
+async function resetVotes() {
+  if (!confirm('すべての投票データを削除しますか？この操作は取り消せません。')) return;
+  ROOM.members.forEach(m => { ROOM.votes[m] = 0; });
+  await saveRoom(ROOM);
+  SESSION.hasVoted = false;
+  SESSION.selectedVote = '';
+  saveSession();
+  const vi = document.getElementById('vote-input'); if (vi) vi.value = '';
+  renderAll();
+  updateVoteScreen();
+  const vc = document.getElementById('vote-card');
+  const vs = document.getElementById('voted-state');
+  if (vc) { vc.style.opacity = '1'; vc.style.pointerEvents = 'auto'; }
+  if (vs) vs.style.display = 'none';
+  showToast('🗑 投票データをリセットしました');
+}
+
+async function fullReset() {
+  if (!confirm('グループ・メンバー・投票データをすべて削除して最初からやり直しますか？')) return;
+  if (SESSION.roomCode) {
+    try { await window.storage.delete('room:' + SESSION.roomCode, true); } catch(e) {}
+  }
+  SESSION = { roomCode:'', isAdmin:false, hasVoted:false, selectedVote:'' };
+  saveSession();
+  ROOM = null;
+  setupMembers = [];
+  renderMemberTags();
+  checkSetupValid();
+  document.getElementById('group-name').value = '';
+  setDefaultDeadline();
+  showScreen('lobby');
+  showToast('🔄 リセットしました');
+}
+
+function copyRoomCode() {
+  if (!ROOM) return;
+  navigator.clipboard.writeText(ROOM.code).then(() => {
+    showToast('📋 部屋番号「' + ROOM.code + '」をコピーしました');
+  }).catch(() => {
+    showToast('部屋番号: ' + ROOM.code);
+  });
+}
+
+// ─── RENDER ───
+function calcRank(pos, total) {
+  if (total === 0) return 'F';
+  const p = pos / total;
+  if (p <= 0.1) return 'A';
+  if (p <= 0.25) return 'B';
+  if (p <= 0.45) return 'C';
+  if (p <= 0.65) return 'D';
+  if (p <= 0.85) return 'E';
+  return 'F';
+}
+
+function getSorted() {
+  if (!ROOM) return [];
+  return ROOM.members
+    .map((name, i) => ({ name, votes: ROOM.votes[name] || 0, color: AVATAR_COLORS[i % AVATAR_COLORS.length] }))
+    .sort((a, b) => b.votes - a.votes)
+    .map((s, i) => ({ ...s, pos: i+1, rank: calcRank(i+1, ROOM.members.length) }));
+}
+
+function renderAll() {
+  renderRankingList();
+  renderPyramid();
+  renderStats();
+  renderVoteBars();
+  renderAdminMemberList();
+  updateVoteScreen();
+}
+
+function renderRankingList() {
+  const sorted = getSorted();
+  const isEmpty = !ROOM || ROOM.members.length === 0;
+  const noVotes = sorted.every(s => s.votes === 0);
+
+  const makeItem = (s) => {
+    const crown = s.pos === 1 && !noVotes ? ' crown' : '';
+    const topCls = s.pos <= 3 && !noVotes ? ' top' : '';
+    return `<div class="rank-item r${s.rank}">
+      <div class="rank-num${topCls}">${s.pos}</div>
+      <div class="rank-avatar${crown}" style="background:${s.color}22;border:1.5px solid ${s.color}55;color:${s.color}">${s.name[0]}</div>
+      <div class="rank-info">
+        <div class="rank-person-name">${s.name}</div>
+        <div class="rank-meta">${s.votes}票獲得</div>
+      </div>
+      <div class="rank-right">
+        <div class="rank-letter-badge" style="color:${RANK_COLORS[s.rank]}">${s.rank}</div>
+        <div class="rank-score-small">${s.votes}pt</div>
+      </div>
+    </div>`;
+  };
+
+  const listEl = document.getElementById('ranking-list');
+  const fullEl = document.getElementById('ranking-list-full');
+
+  if (isEmpty) {
+    const e = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">メンバーがいません</div><div class="empty-body">管理パネルからメンバーを追加してください</div></div>`;
+    if (listEl) listEl.innerHTML = e;
+    if (fullEl) fullEl.innerHTML = e;
+    return;
+  }
+
+  const html = sorted.map(s => makeItem(s)).join('');
+  if (listEl) listEl.innerHTML = html;
+  if (fullEl) fullEl.innerHTML = html;
+}
+
+function renderPyramid() {
+  const sorted = getSorted();
+  const sec = document.getElementById('pyramid-view');
+  if (!sec) return;
+
+  if (sorted.length === 0) {
+    sec.innerHTML = '<div class="empty-state" style="padding:24px"><div class="empty-body">メンバーを追加するとピラミッドが表示されます</div></div>';
+    return;
+  }
+
+  const grouped = { A:[], B:[], C:[], D:[], E:[], F:[] };
+  sorted.forEach(s => grouped[s.rank].push(s));
+  const noVotes = sorted.every(s => s.votes === 0);
+
+  sec.innerHTML = Object.entries(grouped).map(([rank, students]) => {
+    if (students.length === 0) return '';
+    const color = RANK_COLORS[rank];
+    const cls = TIER_CLASS[rank];
+    const cells = students.map(s =>
+      `<div class="pyramid-cell ${cls}">
+        <div class="p-rank" style="color:${color}">${rank}</div>
+        <div class="p-name">${s.name}</div>
+        <div class="p-score">${noVotes ? '—' : s.votes+'票'}</div>
+      </div>`
+    ).join('');
+    return `<div class="pyramid-row">${cells}</div>`;
+  }).join('');
+}
+
+function renderStats() {
+  const totalVotes = ROOM ? Object.values(ROOM.votes).reduce((a, b) => a+b, 0) : 0;
+  const el1 = document.getElementById('stat-voted');
+  const el2 = document.getElementById('stat-members');
+  if (el1) el1.textContent = totalVotes;
+  if (el2) el2.textContent = ROOM ? ROOM.members.length : 0;
+}
+
+function renderVoteBars() {
+  const wrap = document.getElementById('vote-bars');
+  if (!wrap) return;
+  const sorted = getSorted();
+  if (sorted.length === 0) { wrap.innerHTML = '<div style="text-align:center;padding:20px;font-size:12px;color:var(--text3)">まだ投票がありません</div>'; return; }
+  const max = Math.max(...sorted.map(s => s.votes), 1);
+  wrap.innerHTML = sorted.slice(0, 10).map(s => {
+    const pct = Math.round(s.votes / max * 100);
+    return `<div class="vbar-row">
+      <div class="vbr-name">${s.name}</div>
+      <div class="vbr-track"><div class="vbr-fill" style="width:${pct}%;background:${RANK_COLORS[s.rank]}"></div></div>
+      <div class="vbr-count">${s.votes}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminMemberList() {
+  const el = document.getElementById('admin-member-list');
+  const countEl = document.getElementById('admin-member-count');
+  if (!el) return;
+  if (!ROOM || ROOM.members.length === 0) { el.innerHTML = '<span style="color:var(--text3)">メンバーなし</span>'; return; }
+  el.innerHTML = ROOM.members.map((m, i) => `${i+1}. ${m}　<span style="color:var(--text3);font-size:10px">${ROOM.votes[m]||0}票</span>`).join('<br>');
+  if (countEl) countEl.textContent = ROOM.members.length + '/' + MAX_MEMBERS + '名';
+}
+
+function updateVoteScreen() {
+  const closed = isDeadlinePassed();
+  const voteCard = document.getElementById('vote-card');
+  const votedState = document.getElementById('voted-state');
+  const voteNavBtn = document.getElementById('vote-nav-btn');
+  if (closed) {
+    if (voteNavBtn) voteNavBtn.disabled = true;
+    if (voteCard) voteCard.style.display = 'none';
+    if (votedState) {
+      votedState.style.display = 'block';
+      votedState.innerHTML = `<div style="font-size:36px;margin-bottom:12px">🔒</div><div style="font-size:15px;font-weight:700;color:var(--text2)">投票期間終了</div><div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.8">締切が過ぎたため投票できません<br>管理パネルから締切日を変更できます</div>`;
+    }
+    return;
+  }
+  if (voteNavBtn) voteNavBtn.disabled = false;
+  if (SESSION.hasVoted) {
+    if (voteCard) { voteCard.style.opacity = '0.4'; voteCard.style.pointerEvents = 'none'; }
+    if (votedState) votedState.style.display = 'block';
+  } else {
+    if (voteCard) { voteCard.style.opacity = '1'; voteCard.style.pointerEvents = 'auto'; voteCard.style.display = 'block'; }
+    if (votedState) votedState.style.display = 'none';
+  }
+}
+
+// ─── UI HELPERS ───
+function showLoading(msg) {
+  const ov = document.getElementById('loading-overlay');
+  const txt = document.getElementById('loading-text');
+  if (txt) txt.textContent = msg || '読み込み中...';
+  if (ov) ov.classList.add('show');
+}
+
+function hideLoading() {
+  const ov = document.getElementById('loading-overlay');
+  if (ov) ov.classList.remove('show');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+</script>
